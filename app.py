@@ -111,7 +111,7 @@ STYLE = """
   --border: #E2E8F0;      /* subtle border */
 }
 
-* {
+- {
   box-sizing: border-box;
 }
 
@@ -422,6 +422,8 @@ LANDING_PAGE = """<!doctype html>
       <a class="button" href="/start">Start Asking Questions</a>
     </div>
 
+    <p class="note">Privacy &amp; limits: Do not upload real names, phone numbers, or any other private/personal information. Your uploaded files and question are routed through GPT-5.4 to BearcatGPT. Answers can be wrong, so double check responses.</p>
+
     <footer class="footer">
       <span>Ask a cybersecurity question</span>
       <span>Reminder: Upload fictional or public files only.</span>
@@ -452,7 +454,7 @@ INDEX_PAGE = """<!doctype html>
       <textarea id="prompt" name="prompt" rows="3"></textarea>
       <button type="submit">Ask</button>
     </form>
-    <p class="note">Use fictional or public files only.</p>
+    <p class="note">Privacy &amp; limits: Do not upload real names, emails, phone numbers, IDs, passwords, or any private data. Your uploaded files and question are sent to GPT-5.4 through BearcatGPT. Answers can be wrong, so check them against your file.</p>
   </body>
 </html>"""
 
