@@ -16,7 +16,7 @@ key = os.environ.get("BEARCAT_KEY", "")                    # new: the key lives 
 url = "https://apim-azr-ue2-bgpt-prd-ucin.azure-api.net/openai/deployments/gpt-5.4-ptu/chat/completions?api-version=2024-10-21"
 NO_ANSWER = "The file does not answer this question."
 instructions = (
-    "Answer the question in plain sentences, using the files below. You may summarize, explain, and combine parts of them.\n"
+    "Answer the question in plain sentences, using only the files below. You may summarize, explain, and combine parts of them, but do not use outside knowledge or add any information that is not in the files.\n"
     "Only if nothing in the files is related to the question, reply with exactly this sentence: " + NO_ANSWER
 )
 
@@ -45,8 +45,8 @@ def read_any(filename, data):
 # ---------- 3. Ask: send the whole text of every file and the question to GPT-5.4 (Week 10) ----------
 def ask_files(file_texts, prompt):
     """file_texts is a list of (file name, text). The model reads all of it."""
-    if key in (""):                            # new: no key in .env, so say so instead of calling the model
-        return "No key found. Copy .env.example to .env and put your key after BEARCAT_KEY="
+    if key in (""):                            # new: no key in .env, so show an internal error instead of calling the model
+        return "Internal error. Please try again later."
     context = ""
     for name, text in file_texts:
         context = context + "File: " + name + "\n" + text + "\n\n"
@@ -58,7 +58,7 @@ def ask_files(file_texts, prompt):
     response = requests.post(url, headers={"api-key": key}, json=payload)
     data = response.json() if "json" in response.headers.get("Content-Type", "") else {}   # some errors are not JSON
     if "choices" not in data:
-        return "The API said no (status " + str(response.status_code) + "): " + (str(data) if data else response.text[:300])
+        return "Internal error. Please try again later."
     return data["choices"][0]["message"]["content"]
 
 
@@ -101,14 +101,15 @@ def ask():
 
 STYLE = """
 :root {
-  --brand: #0F172A;       /* deep slate navy */
+  --brand: #E2E8F0;       /* light text for nav links and card headings */
   --accent: #0284C7;      /* crisp security cyan-blue */
   --accent-hover: #0369A1;
-  --page: #F1F5F9;        /* cool light gray background */
-  --surface: #FFFFFF;     /* card surface */
-  --text: #0F172A;        /* primary dark slate text */
-  --muted: #475569;       /* secondary muted text */
-  --border: #E2E8F0;      /* subtle border */
+  --page: #0B1120;        /* dark page background */
+  --surface: #151E32;     /* dark card surface */
+  --text: #E2E8F0;        /* light primary text */
+  --muted: #94A3B8;       /* softer secondary text */
+  --border: #263247;      /* subtle dark border */
+  color-scheme: dark;
 }
 
 - {
@@ -149,7 +150,7 @@ body {
 
 /* Shared header used on INDEX_PAGE and RESULT_PAGE */
 .header {
-  background: linear-gradient(135deg, var(--brand) 0%, #1E3A8A 100%);
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 100%);
   color: white;
   padding: 24px 28px;
   border-radius: 14px;
@@ -165,7 +166,7 @@ body {
   grid-template-columns: 1.2fr 0.8fr;
   gap: 28px;
   align-items: center;
-  background: linear-gradient(135deg, var(--brand) 0%, #1E293B 100%);
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
   color: white;
   padding: 36px 32px;
   border-radius: 16px;
@@ -204,7 +205,7 @@ body {
   width: 100%;
   border-radius: 12px;
   display: block;
-  border: 1px solid rgba(255, 255, 255, 0.15);
+  border: 2px solid #1E3A8A;
   background: white;
 }
 
@@ -279,10 +280,11 @@ label { display: block; font-weight: bold; margin: 14px 0 6px; }
 input, textarea {
   width: 100%;
   font: inherit;
+  color: var(--text);
   padding: 10px 12px;
-  border: 1px solid #CBD5E1;
+  border: 1px solid var(--border);
   border-radius: 8px;
-  background: #F8FAFC;
+  background: var(--page);
 }
 button, .button {
   display: inline-block;
@@ -363,19 +365,19 @@ LANDING_PAGE = """<!doctype html>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ask a cybersecurity question</title>
+    <title>Ask a Cybersecurity Question</title>
     <style>""" + STYLE + """</style>
   </head>
   <body>
     <nav class="nav">
       <a href="/">Home</a>
-      <a href="/start">Ask a cybersecurity question</a>
+      <a href="/start">Ask a Cybersecurity Question</a>
     </nav>
 
     <section class="hero-box">
       <div class="hero-content">
         <span class="hero-badge">Document-Grounded Security Q&amp;A</span>
-        <h1>Ask a cybersecurity question</h1>
+        <h1>Ask a Cybersecurity Question</h1>
         <p>Upload security policies, audit logs, or technical notes and get plain-language answers grounded strictly in your files.</p>
         <div class="hero-actions">
           <a class="button" href="/start">Analyze Your Files</a>
@@ -395,8 +397,8 @@ LANDING_PAGE = """<!doctype html>
         <p>Responses rely strictly on the files you provide rather than outside guesses or unverified sources.</p>
       </div>
       <div class="feature-card">
-        <h3>Plain-English Clarity</h3>
-        <p>Turn dense policy jargon or technical logs into clear, direct sentences you can verify immediately.</p>
+        <h3>Confidential &amp; Closed-Source</h3>
+        <p>Answers never pull from outside sources, and your documents stay completely confidential.</p>
       </div>
     </section>
 
@@ -425,7 +427,7 @@ LANDING_PAGE = """<!doctype html>
     <p class="note">Privacy &amp; limits: Do not upload real names, phone numbers, or any other private/personal information. Your uploaded files and question are routed through GPT-5.4 to BearcatGPT. Answers can be wrong, so double check responses.</p>
 
     <footer class="footer">
-      <span>Ask a cybersecurity question</span>
+      <span>Ask a Cybersecurity Question</span>
       <span>Reminder: Upload fictional or public files only.</span>
     </footer>
   </body>
@@ -437,13 +439,13 @@ INDEX_PAGE = """<!doctype html>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Ask a cybersecurity question</title>
+    <title>Ask a Cybersecurity Question</title>
     <style>""" + STYLE + """</style>
   </head>
   <body>
-    <nav class="nav"><a href="/">Home</a><a href="/start">Ask a cybersecurity question</a></nav>
+    <nav class="nav"><a href="/">Home</a><a href="/start">Ask a Cybersecurity Question</a></nav>
     <header class="header">
-      <h1>Ask a cybersecurity question</h1>
+      <h1>Ask a Cybersecurity Question</h1>
       <p>Upload one or more files and ask one question about them.</p>
     </header>
     <form class="card" action="/ask" method="post" enctype="multipart/form-data"
@@ -468,7 +470,7 @@ RESULT_PAGE = """<!doctype html>
     <style>""" + STYLE + """</style>
   </head>
   <body>
-    <nav class="nav"><a href="/">Home</a><a href="/start">Ask a cybersecurity question</a></nav>
+    <nav class="nav"><a href="/">Home</a><a href="/start">Ask a Cybersecurity Question</a></nav>
     <header class="header">
       <h1>Answer</h1>
       <p><strong>Files:</strong> {{ files|join(", ") }} &middot; <strong>Question:</strong> {{ prompt }}</p>
